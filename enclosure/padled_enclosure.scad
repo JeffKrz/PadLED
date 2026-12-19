@@ -40,15 +40,13 @@ mesh_thick = 2 * mesh_wire;   // horizontal + vertical wire layers
 /* ---------- hooks (the LED face rests directly on the mesh) ---------- */
 hook_x       = 125;   // hooks at +-hook_x, mid-opening; 2*hook_x must be a multiple of mesh_pitch
 hook_w       = 30;
-hook_t       = 8;     // plate on top of the shell
-hook_tip_t   = 6;
+hook_t       = 3;     // material thickness: plate on the shell and arm through the mesh
+hook_tip_t   = 3;     // material thickness of the tip
 hook_tip_len = 20;    // reaches down on the court side of the wire
 hook_throat_clear = 3;
 mount_slot   = 5;     // slots allow +-mount_slot sideways adjustment
 pad_t        = 3;     // wall reinforcement under each mount
 m4_clear_d   = 4.5;
-m4_nut_af    = 7.4;
-m4_nut_depth = 5.2;
 
 /* ---------- power bank cradle ---------- */
 pb_len  = 150;
@@ -129,24 +127,22 @@ module hook_profile() {
   t = H / 2;
   union() {
     // tip and arm through the mesh, rounded
-    offset(r = 1.5) offset(delta = -1.5) offset(r = -3) offset(delta = 3) difference() {
+    offset(r = 1) offset(delta = -1) offset(r = -3) offset(delta = 3) difference() {
       union() {
         translate([z_tip0, t]) square([-z_tip0, hook_t]);
         translate([z_tip0, t - hook_tip_len]) square([hook_tip_t, hook_tip_len + hook_t]);
       }
-      translate([z_tip0 + hook_tip_t, t - hook_tip_len]) polygon([[1, -1], [-3, -1], [1, 6]]);   // lead-in
+      translate([z_tip0 + hook_tip_t, t - hook_tip_len]) polygon([[1, -1], [-hook_tip_t / 2, -1], [1, 4]]);   // lead-in
     }
     // plate on the shell (sharp inside corner at the shell edge)
     translate([-eps, t]) square([D + eps, hook_t]);
   }
 }
 
-// mount holes along y with nut traps on the top face
+// M4 holes along y (screw heads on top, nuts inside the shell)
 module mount_holes_3d() {
-  for (z = mount_z) translate([z, H / 2 + hook_t, hook_w / 2]) {
+  for (z = mount_z) translate([z, H / 2 + hook_t, hook_w / 2])
     rotate([90, 0, 0]) translate([0, 0, -1]) cylinder(d = m4_clear_d, h = hook_t + 2);
-    rotate([90, 0, 0]) translate([0, 0, -1]) rotate([0, 0, 30]) cylinder(d = m4_nut_af / cos(30), h = m4_nut_depth + 1, $fn = 6);
-  }
 }
 
 module hook_local() { difference() { linear_extrude(hook_w) hook_profile(); mount_holes_3d(); } }

@@ -27,7 +27,8 @@ Outer size 327 x 167 x 51 mm. Every part fits a 255 x 210 mm bed.
   hook-and-loop strap through the rail windows.
 - **Hooks** (2x, top): a plate screwed onto the top of the shell, an arm that
   reaches forward through a mesh opening and a tip that drops 20 mm on the
-  court side of a horizontal wire. The 13 mm throat takes both wire layers.
+  court side of a horizontal wire, all 3 mm thick (`hook_t`, `hook_tip_t`).
+  The 13 mm throat takes both wire layers.
   The LED face rests directly on the mesh; nothing holds the bottom. Hooks
   are 250 mm apart (5 mesh pitches) and the top wall has slots for ±5 mm
   sideways adjustment.
@@ -36,6 +37,16 @@ Outer size 327 x 167 x 51 mm. Every part fits a 255 x 210 mm bed.
 
 The hooked wire sits in front of the shell's top rim. The wires further down
 run across the LEDs; a 5 mm wire hides about one pixel row or column.
+
+## Fence mesh
+
+FIP rules ask for a square welded mesh (rhomboid only if woven) with
+openings of 50 to 70.8 mm, wires of at most 4 mm (1.6-3 mm recommended),
+horizontal wires on the court side and vertical wires outside. Hanging from
+outside, the display rests on the vertical wires and the hook catches a
+horizontal wire on the court side; the throat is sized for 2 x 5 mm wire.
+The defaults are for the 50 x 50 mm mesh of our court: on another pitch set
+`mesh_pitch` and pick `hook_x` so that 2 x `hook_x` is a multiple of it.
 
 ## Panel data (measured)
 
@@ -49,7 +60,7 @@ the centre rib. The frame is 15 mm deep from the LED face and about
 ## Printing
 
 PETG or (better, for UV and summer heat) ASA. 0.2 mm layers, 4 walls,
-20-25 % infill; hooks 100 % or 6 walls.
+20-25 % infill; hooks 100 %.
 
 | Part | Qty | Orientation |
 | --- | --- | --- |
@@ -65,7 +76,7 @@ No supports needed.
 | --- | --- |
 | M3 x 8 cylinder head screws, ISO 4762 (shell to the frame inserts) | 6 |
 | M3 x 8 screws + M3 nuts (cradle) | 8 |
-| M4 x 12 screws + washers + M4 nuts (hooks) | 4 |
+| M4 x 16 button head screws, ISO 7380 + washers + M4 nuts (hooks) | 4 |
 | Hook-and-loop strap 20 mm | |
 | 2.5 mm hex key, at least 40 mm long (counterbores are 32 mm deep) | |
 
@@ -75,8 +86,8 @@ different length, change `post_floor`.
 ## Assembly
 
 1. Unscrew the magnet feet from the frame's inserts.
-2. Mount the hooks on top of the shell halves: screw heads inside, nuts in
-   the traps on the outside. Screw the cradle across the
+2. Mount the hooks on top of the shell halves: screw heads on the hook,
+   washers and nuts inside the shell. Screw the cradle across the
    joint and strap in the power bank.
 3. Plug the Interstate 75W onto the panel and connect panel power and USB-C.
 4. Lay the panel LEDs down, put both shell halves over it and screw the six
