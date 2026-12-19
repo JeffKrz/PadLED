@@ -9,6 +9,7 @@ Bluetooth LE.
 | `watch/` | Connect IQ watch app (Monkey C) |
 | `firmware/` | Panel firmware (C++, Pico SDK + Pimoroni libraries) |
 | `scripts/` | Watch build, simulator and sideload helpers |
+| `enclosure/` | 3D-printed housing with hooks for the court fence (OpenSCAD) |
 
 ## Firmware
 
