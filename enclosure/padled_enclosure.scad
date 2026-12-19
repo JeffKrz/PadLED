@@ -33,17 +33,22 @@ post_hole  = 3.8;   // generous, absorbs measuring tolerance
 post_cbore = 6.5;   // head counterbore, reached through the rear wall
 
 /* ---------- fence mesh (welded mesh 50x50, display hangs on the outside) ---------- */
-mesh_pitch = 50;
-mesh_wire  = 5;
+// FIP: square mesh, 50 to 70.8 mm openings, wires up to 4 mm
+mesh_wire  = 4;               // the throat is sized for the thickest FIP wire
 mesh_thick = 2 * mesh_wire;   // horizontal + vertical wire layers
+mesh_pitch  = 50;             // preview only (our court)
+mesh_offset = 25;             // preview only: where a vertical wire sits
 
 /* ---------- hooks (the LED face rests directly on the mesh) ---------- */
-hook_x       = 125;   // hooks at +-hook_x, mid-opening; 2*hook_x must be a multiple of mesh_pitch
-hook_w       = 30;
+// Spacing 219 mm and width 24 mm fit every FIP mesh: for any pitch from 50 to
+// 70.8 mm (and wires up to 4 mm) both hooks find an opening at the same time,
+// with at least 3 mm to spare (see README).
+hook_x       = 109.5; // hooks at +-hook_x
+hook_w       = 24;
 hook_t       = 3;     // material thickness: plate on the shell and arm through the mesh
 hook_tip_t   = 3;     // material thickness of the tip
 hook_tip_len = 20;    // reaches down on the court side of the wire
-hook_throat_clear = 3;
+hook_throat_clear = 0.5;  // throat = 2 x 4 mm wire + this
 mount_slot   = 5;     // slots allow +-mount_slot sideways adjustment
 pad_t        = 3;     // wall reinforcement under each mount
 m4_clear_d   = 4.5;
@@ -183,7 +188,7 @@ module mesh_dummy() {
   color("#8a8") {
     for (i = [-4 : 1]) translate([-W / 2 - 40, H / 2 - mesh_wire / 2 + i * mesh_pitch, zf - mesh_wire * 1.5])
       rotate([0, 90, 0]) cylinder(d = mesh_wire, h = W + 80, $fn = 12);
-    for (i = [-4 : 4]) translate([i * mesh_pitch, -H / 2 - 40, zf - mesh_wire / 2])   // hooks sit mid-opening
+    for (i = [-4 : 3]) translate([mesh_offset + i * mesh_pitch, -H / 2 - 40, zf - mesh_wire / 2])
       rotate([-90, 0, 0]) cylinder(d = mesh_wire, h = H + 80, $fn = 12);
   }
 }

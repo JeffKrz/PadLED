@@ -27,16 +27,16 @@ Outer size 327 x 167 x 51 mm. Every part fits a 255 x 210 mm bed.
   hook-and-loop strap through the rail windows.
 - **Hooks** (2x, top): a plate screwed onto the top of the shell, an arm that
   reaches forward through a mesh opening and a tip that drops 20 mm on the
-  court side of a horizontal wire, all 3 mm thick (`hook_t`, `hook_tip_t`).
-  The 13 mm throat takes both wire layers.
-  The LED face rests directly on the mesh; nothing holds the bottom. Hooks
-  are 250 mm apart (5 mesh pitches) and the top wall has slots for ±5 mm
-  sideways adjustment.
+  court side of a horizontal wire, all 3 mm thick (`hook_t`, `hook_tip_t`)
+  and 24 mm wide. The 8.5 mm throat just takes two 4 mm wire layers, the
+  FIP maximum. The LED face rests directly on the mesh; nothing holds the
+  bottom. Hooks are 219 mm apart, which fits every FIP mesh (see below), and
+  the top wall has slots for ±5 mm sideways adjustment.
 - Vents in the rear wall and the bottom; Ø12 mm hole in the bottom for a
   charging cable or a USB-C panel-mount extension.
 
 The hooked wire sits in front of the shell's top rim. The wires further down
-run across the LEDs; a 5 mm wire hides about one pixel row or column.
+run across the LEDs; a 4 mm wire hides most of one pixel row or column.
 
 ## Fence mesh
 
@@ -44,9 +44,25 @@ FIP rules ask for a square welded mesh (rhomboid only if woven) with
 openings of 50 to 70.8 mm, wires of at most 4 mm (1.6-3 mm recommended),
 horizontal wires on the court side and vertical wires outside. Hanging from
 outside, the display rests on the vertical wires and the hook catches a
-horizontal wire on the court side; the throat is sized for 2 x 5 mm wire.
-The defaults are for the 50 x 50 mm mesh of our court: on another pitch set
-`mesh_pitch` and pick `hook_x` so that 2 x `hook_x` is a multiple of it.
+horizontal wire on the court side; the throat is sized for 2 x 4 mm wire.
+Measure the wire first: a thicker one does not fit (raise `mesh_wire`).
+
+**Hook spacing for any FIP mesh.** Both hooks have to pass through openings
+at the same time. With wire pitch p, wire diameter d, hook spacing S and
+hook width w, the second hook is offset from the first by
+e = |S - p·round(S/p)| relative to the grid, so both fit when
+
+    w + e ≤ p - d
+
+Worst for a given S is a pitch where S/p is a half-integer (e = p/2). For
+S = 219 mm the only such pitch in range is 62.6 mm; the other limit is
+p = 50 mm, where e = 19 mm. Checking every pitch from 50 to 70.8 mm and
+every wire from 1.6 to 4 mm (reading 50-70.8 both as pitch and as clear
+opening) leaves at least 3.0 mm to spare with w = 24 mm. The same check
+gives w ≤ 23.8 mm for the old 250 mm spacing, and w ≤ 33.5 mm for a narrow
+112.5 mm spacing; among spacings above 200 mm, 219 mm allows the widest hooks.
+The ±5 mm slots add play on top. `mesh_pitch` and `mesh_offset` only place
+the wires in the preview.
 
 ## Panel data (measured)
 
