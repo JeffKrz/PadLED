@@ -27,13 +27,10 @@ Outer size 327 x 167 x 51 mm. Every part fits a 255 x 210 mm bed.
   hook-and-loop strap through the rail windows.
 - **Hooks** (2x, top): a plate screwed onto the top of the shell, an arm that
   reaches forward through a mesh opening and a tip that drops 20 mm on the
-  court side of a horizontal wire. The 13 mm throat takes both wire layers. A
-  pad under the arm keeps the LED face 10 mm off the mesh (`standoff`) and
-  covers only the 3.5 mm shell rim. Hooks are 250 mm apart (5 mesh pitches)
-  and the top wall has slots for ±5 mm sideways adjustment.
-- **Feet** (2x, bottom): the same stand-off pad, plus a cable-tie channel to
-  lash the bottom to a mesh wire so a ball hitting the fence cannot bounce the
-  display off its hooks (and it is harder to walk off with).
+  court side of a horizontal wire. The 13 mm throat takes both wire layers.
+  The LED face rests directly on the mesh; nothing holds the bottom. Hooks
+  are 250 mm apart (5 mesh pitches) and the top wall has slots for ±5 mm
+  sideways adjustment.
 - Vents in the rear wall and the bottom; Ø12 mm hole in the bottom for a
   charging cable or a USB-C panel-mount extension.
 
@@ -52,14 +49,13 @@ the centre rib. The frame is 15 mm deep from the LED face and about
 ## Printing
 
 PETG or (better, for UV and summer heat) ASA. 0.2 mm layers, 4 walls,
-20-25 % infill; hooks and feet 100 % or 6 walls.
+20-25 % infill; hooks 100 % or 6 walls.
 
 | Part | Qty | Orientation |
 | --- | --- | --- |
 | `rear_left`, `rear_right` | 1 each | rear wall down |
 | `cradle` | 1 | plate down |
 | `hook` | 2 | on its side (as exported) |
-| `foot` | 2 | on its side (as exported) |
 
 No supports needed.
 
@@ -69,8 +65,8 @@ No supports needed.
 | --- | --- |
 | M3 x 8 cylinder head screws, ISO 4762 (shell to the frame inserts) | 6 |
 | M3 x 8 screws + M3 nuts (cradle) | 8 |
-| M4 x 12 screws + washers + M4 nuts (hooks and feet) | 8 |
-| Hook-and-loop strap 20 mm, cable ties ≤ 5 mm | |
+| M4 x 12 screws + washers + M4 nuts (hooks) | 4 |
+| Hook-and-loop strap 20 mm | |
 | 2.5 mm hex key, at least 40 mm long (counterbores are 32 mm deep) | |
 
 Check how deep the inserts are threaded: M3 x 8 goes 4 mm in. For a
@@ -79,8 +75,8 @@ different length, change `post_floor`.
 ## Assembly
 
 1. Unscrew the magnet feet from the frame's inserts.
-2. Mount the hooks (top) and feet (bottom) on the shell halves: screw heads
-   inside, nuts in the traps on the outside. Screw the cradle across the
+2. Mount the hooks on top of the shell halves: screw heads inside, nuts in
+   the traps on the outside. Screw the cradle across the
    joint and strap in the power bank.
 3. Plug the Interstate 75W onto the panel and connect panel power and USB-C.
 4. Lay the panel LEDs down, put both shell halves over it and screw the six
@@ -90,11 +86,9 @@ different length, change `post_floor`.
 
 From outside the court: tilt the top towards the fence, pass both hook arms
 through mesh openings (hooks mid-opening), drop the tips over a horizontal
-wire and let the display swing down against the mesh. Lash both feet to a
-mesh wire with cable ties.
+wire and let the display swing down against the mesh.
 
-The LED face is open towards the mesh. The 10 mm stand-off keeps the wires
-off the LEDs, but a hard hit can push the fence further than that; raise
-`standoff` if the fence is slack. The housing is splash-resistant, not
+The LED face rests on the mesh wires; balls hitting the fence act on the
+LEDs through the wires. The housing is splash-resistant, not
 waterproof: take it down in heavy rain, and keep the power bank out of
 direct summer sun for long periods.

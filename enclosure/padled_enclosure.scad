@@ -6,7 +6,7 @@
 // z = depth: z = 0 is the LED face, +z points away from the fence.
 //
 // Render one part:  openscad -D 'part="rear_left"' -o rear_left.stl padled_enclosure.scad
-// Parts: assembly, exploded, section, rear_left, rear_right, hook, foot, cradle
+// Parts: assembly, exploded, section, rear_left, rear_right, hook, cradle
 // (export.sh builds the printable ones)
 
 part = "assembly";
@@ -37,15 +37,13 @@ mesh_pitch = 50;
 mesh_wire  = 5;
 mesh_thick = 2 * mesh_wire;   // horizontal + vertical wire layers
 
-/* ---------- hooks (top) and feet (bottom) ---------- */
-hook_x       = 125;   // at +-hook_x: 2*hook_x must be a multiple of mesh_pitch
+/* ---------- hooks (the LED face rests directly on the mesh) ---------- */
+hook_x       = 125;   // hooks at +-hook_x, mid-opening; 2*hook_x must be a multiple of mesh_pitch
 hook_w       = 30;
-hook_t       = 8;     // plate on top of / under the shell
-standoff     = 10;    // gap between the LED face and the mesh
+hook_t       = 8;     // plate on top of the shell
 hook_tip_t   = 6;
 hook_tip_len = 20;    // reaches down on the court side of the wire
 hook_throat_clear = 3;
-pad_h        = wall + tol;   // stand-off pads cover only the shell rim, not the LEDs
 mount_slot   = 5;     // slots allow +-mount_slot sideways adjustment
 pad_t        = 3;     // wall reinforcement under each mount
 m4_clear_d   = 4.5;
@@ -79,9 +77,9 @@ H = in_h + 2 * wall;
 cavity = back_clear + 2 + pb_t + cradle_t;     // free depth behind the frame
 D = panel_t + cavity + back_t;                 // LED face to back face
 Zi = D - back_t;                               // inner face of the rear wall
-mount_z = [Zi - 20, Zi - 6];                   // M4 screws of hooks/feet
+mount_z = [Zi - 20, Zi - 6];                   // M4 screws of the hooks
 throat = mesh_thick + hook_throat_clear;
-z_tip0 = -standoff - throat - hook_tip_t;
+z_tip0 = -throat - hook_tip_t;
 
 echo(str("Outer size: ", W, " x ", H, " x ", D, " mm"));
 echo(str("Post screws: M3 x ", post_floor + 4, " (4 mm into the inserts)"));
@@ -90,11 +88,10 @@ echo(str("Post screws: M3 x ", post_floor + 4, " (4 mm into the inserts)"));
 module rrect(w, h, r) { offset(r = r) square([w - 2 * r, h - 2 * r], center = true); }
 
 /* ---------- shell ---------- */
-module mount_slots(x, top) {
-  s = top ? 1 : -1;
+module mount_slots(x) {
   for (z = mount_z)
     hull() for (dx = [-mount_slot, mount_slot])
-      translate([x + dx, s * (H / 2 - wall - pad_t - 1), z]) rotate([s * -90, 0, 0])
+      translate([x + dx, H / 2 - wall - pad_t - 1, z]) rotate([-90, 0, 0])
         cylinder(d = m4_clear_d, h = wall + pad_t + 2);
 }
 
@@ -107,16 +104,16 @@ module shell() {
       }
       // posts from the rear wall onto the inserts
       for (p = inserts) translate([p[0], p[1], panel_t]) cylinder(d = post_d, h = cavity + eps);
-      // reinforcement under hooks and feet
-      for (sx = [-1, 1], sy = [-1, 1])
-        translate([sx * hook_x - (hook_w + 6) / 2, sy > 0 ? H / 2 - wall - pad_t : -H / 2 + wall - eps, mount_z[0] - 8])
+      // reinforcement under the hooks
+      for (sx = [-1, 1])
+        translate([sx * hook_x - (hook_w + 6) / 2, H / 2 - wall - pad_t, mount_z[0] - 8])
           cube([hook_w + 6, pad_t + eps, Zi - mount_z[0] + 8 + eps]);
     }
     for (p = inserts) translate([p[0], p[1], 0]) {
       cylinder(d = post_hole, h = D + 1);
       translate([0, 0, panel_t + post_floor]) cylinder(d = post_cbore, h = D);
     }
-    for (sx = [-1, 1]) { mount_slots(sx * hook_x, true); mount_slots(sx * hook_x, false); }
+    for (sx = [-1, 1]) mount_slots(sx * hook_x);
     // cradle screws (M3x8, heads outside)
     for (p = cradle_screws) translate([p[0], pb_cy + p[1], Zi - 1]) cylinder(d = 3.4, h = back_t + 2);
     // vents: rear wall above the cradle, bottom
@@ -127,47 +124,32 @@ module shell() {
   }
 }
 
-/* ---------- hook and foot: 2D profiles in (z, y), extruded along x ---------- */
+/* ---------- hook: 2D profile in (z, y), extruded along x ---------- */
 module hook_profile() {
   t = H / 2;
   union() {
-    // tip, arm through the mesh and the stand-off pad, rounded
+    // tip and arm through the mesh, rounded
     offset(r = 1.5) offset(delta = -1.5) offset(r = -3) offset(delta = 3) difference() {
       union() {
         translate([z_tip0, t]) square([-z_tip0, hook_t]);
         translate([z_tip0, t - hook_tip_len]) square([hook_tip_t, hook_tip_len + hook_t]);
-        translate([-standoff, t - pad_h]) square([standoff, pad_h + eps]);
       }
       translate([z_tip0 + hook_tip_t, t - hook_tip_len]) polygon([[1, -1], [-3, -1], [1, 6]]);   // lead-in
     }
     // plate on the shell (sharp inside corner at the shell edge)
-    translate([-standoff, t]) square([D + standoff, hook_t]);
+    translate([-eps, t]) square([D + eps, hook_t]);
   }
 }
 
-module foot_profile() {
-  t = H / 2;
-  difference() {
-    union() {
-      offset(r = 1.5) offset(delta = -1.5) translate([-standoff, -t - hook_t]) square([standoff, hook_t + pad_h]);
-      translate([-eps, -t - hook_t]) square([D + eps, hook_t]);
-    }
-    // cable-tie channel (ties up to 5 mm) to lash the bottom to a mesh wire
-    translate([-standoff + 2, -t - hook_t + 2]) square([standoff - 4, 4]);
+// mount holes along y with nut traps on the top face
+module mount_holes_3d() {
+  for (z = mount_z) translate([z, H / 2 + hook_t, hook_w / 2]) {
+    rotate([90, 0, 0]) translate([0, 0, -1]) cylinder(d = m4_clear_d, h = hook_t + 2);
+    rotate([90, 0, 0]) translate([0, 0, -1]) rotate([0, 0, 30]) cylinder(d = m4_nut_af / cos(30), h = m4_nut_depth + 1, $fn = 6);
   }
 }
 
-// mount holes along y with nut traps on the outer face; top = hook, else foot
-module mount_holes_3d(top) {
-  s = top ? 1 : -1;
-  for (z = mount_z) translate([z, s * (H / 2 + hook_t), hook_w / 2]) {
-    rotate([s * 90, 0, 0]) translate([0, 0, -1]) cylinder(d = m4_clear_d, h = hook_t + 2);
-    rotate([s * 90, 0, 0]) translate([0, 0, -1]) rotate([0, 0, 30]) cylinder(d = m4_nut_af / cos(30), h = m4_nut_depth + 1, $fn = 6);
-  }
-}
-
-module hook_local() { difference() { linear_extrude(hook_w) hook_profile(); mount_holes_3d(true); } }
-module foot_local() { difference() { linear_extrude(hook_w) foot_profile(); mount_holes_3d(false); } }
+module hook_local() { difference() { linear_extrude(hook_w) hook_profile(); mount_holes_3d(); } }
 
 // profile frame (X = z, Y = y, Z = width) to the assembly, centred on x
 module at_x(x) { translate([x, 0, 0]) rotate([0, -90, 0]) translate([0, 0, -hook_w / 2]) children(); }
@@ -201,7 +183,7 @@ module panel_dummy() {
 }
 
 module mesh_dummy() {
-  zf = -standoff;
+  zf = 0;
   color("#8a8") {
     for (i = [-4 : 1]) translate([-W / 2 - 40, H / 2 - mesh_wire / 2 + i * mesh_pitch, zf - mesh_wire * 1.5])
       rotate([0, 90, 0]) cylinder(d = mesh_wire, h = W + 80, $fn = 12);
@@ -217,7 +199,6 @@ module assembly(explode = 0) {
     color("#e08a2a") translate([0, 0, explode]) cradle_in_place();
   }
   color("#e0c02a") translate([0, explode / 2, explode]) for (s = [-1, 1]) at_x(s * hook_x) hook_local();
-  color("#e0c02a") translate([0, -explode / 2, explode]) for (s = [-1, 1]) at_x(s * hook_x) foot_local();
 }
 
 module half(xmin, xmax) {
@@ -236,5 +217,4 @@ else if (part == "section") upright() intersection() {
 else if (part == "rear_left")  translate([0, 0, D]) mirror([0, 0, 1]) half(-W, rear_split) shell();
 else if (part == "rear_right") translate([0, 0, D]) mirror([0, 0, 1]) half(rear_split, W) shell();
 else if (part == "hook")   translate([-z_tip0, -(H / 2 - hook_tip_len), 0]) hook_local();
-else if (part == "foot")   translate([standoff, H / 2 + hook_t, 0]) foot_local();
 else if (part == "cradle") cradle();
