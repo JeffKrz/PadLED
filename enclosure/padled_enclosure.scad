@@ -6,7 +6,7 @@
 // z = depth: z = 0 is the LED face, +z points away from the fence.
 //
 // Render one part:  openscad -D 'part="rear_left"' -o rear_left.stl padled_enclosure.scad
-// Parts: assembly, exploded, section, rear_left, rear_right, hook, cradle
+// Parts: assembly, exploded, section, rear_left, rear_right, hook
 // (export.sh builds the printable ones)
 
 part = "assembly";
@@ -24,7 +24,7 @@ tol      = 0.5;     // clearance per side around the panel
 wall     = 3;
 back_t   = 3;
 corner_r = 4;
-rear_split = -40;   // the shell is printed in two parts, joined at this x
+rear_split = 40;    // the shell is printed in two parts, joined at this x
 
 /* ---------- posts onto the inserts (M3x8 from the back) ---------- */
 post_d     = 10;
@@ -49,25 +49,29 @@ hook_t       = 3;     // material thickness: plate on the shell and arm through 
 hook_tip_t   = 3;     // material thickness of the tip
 hook_tip_len = 20;    // reaches down on the court side of the wire
 hook_throat_clear = 0.5;  // throat = 2 x 4 mm wire + this
-mount_slot   = 5;     // slots allow +-mount_slot sideways adjustment
-pad_t        = 3;     // wall reinforcement under each mount
-m4_clear_d   = 4.5;
+hook_screw_dx = 6;    // two M3 x 10 per hook, side by side at +-hook_screw_dx
+pad_t        = 3;     // wall reinforcement under each hook, with M3 nut traps
+m3_clear_d   = 3.4;
+m3_nut_af    = 5.8;   // across flats incl. clearance
+m3_nut_depth = 2.6;
 
-/* ---------- power bank cradle ---------- */
-pb_len  = 150;
-pb_wid  = 72;
-pb_t    = 16;
-pb_cx   = -20;        // cradle centre; it also splices the shell joint
-pb_cy   = 0;
-cradle_t     = 5;
-cradle_rail  = 14;
-cradle_wall  = 4;
-cradle_len   = 160;
-cradle_screws = [[-92, -25], [-92, 25], [-55, -25], [-55, 25], [-25, -25], [-25, 25], [52, -25], [52, 25]]; // absolute x, y relative to pb_cy
+/* ---------- power bank (Intenso XS5000), taped to the rear wall ---------- */
+pb_x  = 63;           // along the panel's long axis
+pb_y  = 93;           // across
+pb_t  = 12.6;
+pb_cx = -40;          // centre of the frame's 2nd window (seen from the back: the
+pb_cy = 0;            // window next to the one with the Interstate 75W)
+tape_t = 1;           // double-sided tape
+// How far the power bank may reach into the frame window. The scan shows the
+// window as about 60.5 x 135.5 mm, too short for 63 mm: so 0 by default. If
+// the power bank does drop into the window, set 2.6 and the shell gets thinner.
+pb_into_frame = 0;
+pb_rib   = 2;         // locating corners around the power bank
+pb_rib_h = 5;
 
 /* ---------- openings ---------- */
-cable_d = 12;         // grommet hole in the bottom (charging cable / USB-C extension)
-cable_x = 0;
+cable_d = 10;         // hole in the bottom for the charging cable
+cable_x = pb_cx;
 
 $fn = 48;
 eps = 0.01;
@@ -77,10 +81,10 @@ in_w = panel_w + 2 * tol;
 in_h = panel_h + 2 * tol;
 W = in_w + 2 * wall;
 H = in_h + 2 * wall;
-cavity = back_clear + 2 + pb_t + cradle_t;     // free depth behind the frame
+cavity = max(back_clear + 1, pb_t + tape_t - pb_into_frame + 0.4);   // free depth behind the frame
 D = panel_t + cavity + back_t;                 // LED face to back face
 Zi = D - back_t;                               // inner face of the rear wall
-mount_z = [Zi - 20, Zi - 6];                   // M4 screws of the hooks
+mount_z = panel_t + cavity / 2;                // M3 screws of the hooks
 throat = mesh_thick + hook_throat_clear;
 z_tip0 = -throat - hook_tip_t;
 
@@ -91,11 +95,21 @@ echo(str("Post screws: M3 x ", post_floor + 4, " (4 mm into the inserts)"));
 module rrect(w, h, r) { offset(r = r) square([w - 2 * r, h - 2 * r], center = true); }
 
 /* ---------- shell ---------- */
-module mount_slots(x) {
-  for (z = mount_z)
-    hull() for (dx = [-mount_slot, mount_slot])
-      translate([x + dx, H / 2 - wall - pad_t - 1, z]) rotate([-90, 0, 0])
-        cylinder(d = m4_clear_d, h = wall + pad_t + 2);
+// M3 holes through the top wall, nut traps in the pad inside
+module mount_holes(x) {
+  for (dx = [-hook_screw_dx, hook_screw_dx]) translate([x + dx, H / 2 - wall - pad_t, mount_z]) {
+    translate([0, -1, 0]) rotate([-90, 0, 0]) cylinder(d = m3_clear_d, h = wall + pad_t + 2);
+    translate([0, -1, 0]) rotate([-90, 0, 0]) rotate([0, 0, 30]) cylinder(d = m3_nut_af / cos(30), h = m3_nut_depth + 1, $fn = 6);
+  }
+}
+
+// corners that locate the power bank on the rear wall (it is held by tape)
+module pb_corners() {
+  ox = pb_x / 2 + 0.5; oy = pb_y / 2 + 0.5; l = 12;
+  for (sx = [-1, 1], sy = [-1, 1]) translate([pb_cx + sx * ox, pb_cy + sy * oy, Zi - pb_rib_h]) {
+    translate([sx > 0 ? 0 : -pb_rib, sy > 0 ? -l + pb_rib : -pb_rib, 0]) cube([pb_rib, l, pb_rib_h + eps]);
+    translate([sx > 0 ? -l + pb_rib : -pb_rib, sy > 0 ? 0 : -pb_rib, 0]) cube([l, pb_rib, pb_rib_h + eps]);
+  }
 }
 
 module shell() {
@@ -109,18 +123,17 @@ module shell() {
       for (p = inserts) translate([p[0], p[1], panel_t]) cylinder(d = post_d, h = cavity + eps);
       // reinforcement under the hooks
       for (sx = [-1, 1])
-        translate([sx * hook_x - (hook_w + 6) / 2, H / 2 - wall - pad_t, mount_z[0] - 8])
-          cube([hook_w + 6, pad_t + eps, Zi - mount_z[0] + 8 + eps]);
+        translate([sx * hook_x - (hook_w + 6) / 2, H / 2 - wall - pad_t, panel_t])
+          cube([hook_w + 6, pad_t + eps, cavity + eps]);
+      pb_corners();
     }
     for (p = inserts) translate([p[0], p[1], 0]) {
       cylinder(d = post_hole, h = D + 1);
       translate([0, 0, panel_t + post_floor]) cylinder(d = post_cbore, h = D);
     }
-    for (sx = [-1, 1]) mount_slots(sx * hook_x);
-    // cradle screws (M3x8, heads outside)
-    for (p = cradle_screws) translate([p[0], pb_cy + p[1], Zi - 1]) cylinder(d = 3.4, h = back_t + 2);
-    // vents: rear wall above the cradle, bottom
-    for (x = [-80 : 16 : 80]) hull() for (y = [48, 60]) translate([x, y, Zi - 1]) cylinder(d = 4, h = back_t + 2);
+    for (sx = [-1, 1]) mount_holes(sx * hook_x);
+    // vents: rear wall above the power bank, bottom
+    for (x = [-80 : 16 : 80]) hull() for (y = [54, 62]) translate([x, y, Zi - 1]) cylinder(d = 4, h = back_t + 2);
     for (x = [-60, 60]) hull() for (dx = [-10, 10])
       translate([x + dx, -H / 2 - 1, panel_t + cavity / 2]) rotate([-90, 0, 0]) cylinder(d = 5, h = wall + 2);
     translate([cable_x, -H / 2 - 1, panel_t + cavity / 2]) rotate([-90, 0, 0]) cylinder(d = cable_d, h = wall + 2);
@@ -144,10 +157,10 @@ module hook_profile() {
   }
 }
 
-// M4 holes along y (screw heads on top, nuts inside the shell)
+// M3 holes along y (screw heads on top, nuts inside the shell)
 module mount_holes_3d() {
-  for (z = mount_z) translate([z, H / 2 + hook_t, hook_w / 2])
-    rotate([90, 0, 0]) translate([0, 0, -1]) cylinder(d = m4_clear_d, h = hook_t + 2);
+  for (dw = [-hook_screw_dx, hook_screw_dx]) translate([mount_z, H / 2 + hook_t, hook_w / 2 + dw])
+    rotate([90, 0, 0]) translate([0, 0, -1]) cylinder(d = m3_clear_d, h = hook_t + 2);
 }
 
 module hook_local() { difference() { linear_extrude(hook_w) hook_profile(); mount_holes_3d(); } }
@@ -155,26 +168,7 @@ module hook_local() { difference() { linear_extrude(hook_w) hook_profile(); moun
 // profile frame (X = z, Y = y, Z = width) to the assembly, centred on x
 module at_x(x) { translate([x, 0, 0]) rotate([0, -90, 0]) translate([0, 0, -hook_w / 2]) children(); }
 
-/* ---------- power bank cradle (local: plate on z = 0, rails up) ---------- */
-module cradle() {
-  iw = pb_wid + 1;
-  ow = iw + 2 * cradle_wall;
-  difference() {
-    union() {
-      translate([-cradle_len / 2, -ow / 2, 0]) cube([cradle_len, ow, cradle_t]);
-      for (s = [-1, 1])
-        translate([-cradle_len / 2, s > 0 ? iw / 2 : -ow / 2, 0]) cube([cradle_len, cradle_wall, cradle_t + cradle_rail]);
-    }
-    for (p = cradle_screws) translate([p[0] - pb_cx, p[1], -1]) {
-      cylinder(d = 3.4, h = cradle_t + 2);
-      translate([0, 0, cradle_t + 1 - 2.6 - 1]) cylinder(d = 6.4 / cos(30), h = 3, $fn = 6);
-    }
-    for (x = [-45, 45], s = [-1, 1])
-      translate([x - 12.5, s * (iw / 2 + cradle_wall / 2) - cradle_wall, cradle_t + 3]) cube([25, 2 * cradle_wall, 4]);
-  }
-}
-
-module cradle_in_place() { translate([pb_cx, pb_cy, Zi]) mirror([0, 0, 1]) cradle(); }
+module pb_dummy() { color("#e08a2a") translate([pb_cx - pb_x / 2, pb_cy - pb_y / 2, Zi - tape_t - pb_t]) cube([pb_x, pb_y, pb_t]); }
 
 /* ---------- preview helpers ---------- */
 module panel_dummy() {
@@ -197,7 +191,7 @@ module assembly(explode = 0) {
   panel_dummy();
   translate([0, 0, explode]) {
     color("#4a7bd0") shell();
-    color("#e08a2a") translate([0, 0, explode]) cradle_in_place();
+    translate([0, 0, explode]) pb_dummy();
   }
   color("#e0c02a") translate([0, explode / 2, explode]) for (s = [-1, 1]) at_x(s * hook_x) hook_local();
 }
@@ -218,4 +212,3 @@ else if (part == "section") upright() intersection() {
 else if (part == "rear_left")  translate([0, 0, D]) mirror([0, 0, 1]) half(-W, rear_split) shell();
 else if (part == "rear_right") translate([0, 0, D]) mirror([0, 0, 1]) half(rear_split, W) shell();
 else if (part == "hook")   translate([-z_tip0, -(H / 2 - hook_tip_len), 0]) hook_local();
-else if (part == "cradle") cradle();

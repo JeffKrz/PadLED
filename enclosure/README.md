@@ -12,28 +12,30 @@ newer); `./export.sh` writes the STLs to `stl/`.
 ![Exploded](images/exploded.png)
 ![Section through a hook](images/section.png)
 
-Outer size 327 x 167 x 51 mm. Every part fits a 255 x 210 mm bed.
+Outer size 327 x 167 x 32 mm. Three printed parts (two shell halves, two hooks),
+all within a 255 x 210 mm bed.
 
 ## Design
 
-- **Shell** (2 parts, joined at x = -40 mm): a tray that covers the panel's
+- **Shell** (2 parts, joined at x = +40 mm): a tray that covers the panel's
   sides flush with the LED face and closes the back. Six posts sit on the
   frame's threaded inserts; M3 screws go in from the back through counterbores
-  in the posts. The panel itself ties the two halves together. 33 mm of room
-  behind the frame: 10 mm for the Interstate 75W and the power plug, plus the
-  power bank.
-- **Power bank cradle**: screwed across the shell joint (also the splice
-  plate). Fits a 150 x 72 x 16 mm power bank (`pb_*`) and holds it with a
-  hook-and-loop strap through the rail windows.
+  in the posts. The panel itself ties the two halves together. 14 mm of room
+  behind the frame: enough for the Interstate 75W and the power plug (10 mm)
+  and for the power bank.
+- **Power bank** (Intenso XS5000, 93 x 63 x 12.6 mm): taped with double-sided
+  tape to the rear wall behind the frame's second window, seen from the back
+  (the one next to the window with the Interstate 75W). Four corners on the
+  rear wall locate it.
 - **Hooks** (2x, top): a plate screwed onto the top of the shell, an arm that
   reaches forward through a mesh opening and a tip that drops 20 mm on the
   court side of a horizontal wire, all 3 mm thick (`hook_t`, `hook_tip_t`)
   and 24 mm wide. The 8.5 mm throat just takes two 4 mm wire layers, the
   FIP maximum. The LED face rests directly on the mesh; nothing holds the
-  bottom. Hooks are 219 mm apart, which fits every FIP mesh (see below), and
-  the top wall has slots for ±5 mm sideways adjustment.
-- Vents in the rear wall and the bottom; Ø12 mm hole in the bottom for a
-  charging cable or a USB-C panel-mount extension.
+  bottom. Hooks are 219 mm apart, which fits every FIP mesh (see below).
+  Each is held by two M3 screws with nuts in traps inside the top wall.
+- Vents in the rear wall and the bottom; Ø10 mm hole in the bottom, under
+  the power bank, for the charging cable.
 
 The hooked wire sits in front of the shell's top rim. The wires further down
 run across the LEDs; a 4 mm wire hides most of one pixel row or column.
@@ -61,7 +63,7 @@ every wire from 1.6 to 4 mm (reading 50-70.8 both as pitch and as clear
 opening) leaves at least 3.0 mm to spare with w = 24 mm. The same check
 gives w ≤ 23.8 mm for the old 250 mm spacing, and w ≤ 33.5 mm for a narrow
 112.5 mm spacing; among spacings above 200 mm, 219 mm allows the widest hooks.
-The ±5 mm slots add play on top. `mesh_pitch` and `mesh_offset` only place
+`mesh_pitch` and `mesh_offset` only place
 the wires in the preview.
 
 ## Panel data (measured)
@@ -73,6 +75,21 @@ the centre rib. The frame is 15 mm deep from the LED face and about
 157 mm wide. If a post doesn't meet its insert, adjust `inserts`; the
 Ø3.8 mm holes allow about ±0.4 mm.
 
+The windows in the frame measure about 60.5 x 135.5 mm in the scan (67 mm
+long in a 40 mm wide strip in the middle). The power bank is 63 mm long, so
+it cannot drop into its window and lies on the frame ribs:
+`pb_into_frame = 0`. If it does drop in by 2.6 mm on the real panel, set
+`pb_into_frame = 2.6` and the shell gets 2.6 mm thinner.
+
+## Charging
+
+The power bank has USB-C (in and out), Micro-USB (in) and USB-A (out). Run
+a short USB-C extension (male to female, 15-20 cm) from the power bank's
+input through the hole in the bottom and plug the charger in there; or fit a
+USB-C panel-mount socket in place of the hole. Whether the display keeps
+running while the power bank charges depends on its pass-through support:
+try it before relying on it.
+
 ## Printing
 
 PETG or (better, for UV and summer heat) ASA. 0.2 mm layers, 4 walls,
@@ -81,7 +98,6 @@ PETG or (better, for UV and summer heat) ASA. 0.2 mm layers, 4 walls,
 | Part | Qty | Orientation |
 | --- | --- | --- |
 | `rear_left`, `rear_right` | 1 each | rear wall down |
-| `cradle` | 1 | plate down |
 | `hook` | 2 | on its side (as exported) |
 
 No supports needed.
@@ -91,10 +107,9 @@ No supports needed.
 | Item | Qty |
 | --- | --- |
 | M3 x 8 cylinder head screws, ISO 4762 (shell to the frame inserts) | 6 |
-| M3 x 8 screws + M3 nuts (cradle) | 8 |
-| M4 x 16 button head screws, ISO 7380 + washers + M4 nuts (hooks) | 4 |
-| Hook-and-loop strap 20 mm | |
-| 2.5 mm hex key, at least 40 mm long (counterbores are 32 mm deep) | |
+| M3 x 10 screws + M3 nuts (hooks) | 4 |
+| Double-sided foam tape (power bank) | |
+| 2.5 mm hex key, at least 20 mm long (counterbores are 13 mm deep) | |
 
 Check how deep the inserts are threaded: M3 x 8 goes 4 mm in. For a
 different length, change `post_floor`.
@@ -103,8 +118,7 @@ different length, change `post_floor`.
 
 1. Unscrew the magnet feet from the frame's inserts.
 2. Mount the hooks on top of the shell halves: screw heads on the hook,
-   washers and nuts inside the shell. Screw the cradle across the
-   joint and strap in the power bank.
+   nuts in the traps inside. Tape the power bank between its corners.
 3. Plug the Interstate 75W onto the panel and connect panel power and USB-C.
 4. Lay the panel LEDs down, put both shell halves over it and screw the six
    M3 x 8 through the posts into the inserts.

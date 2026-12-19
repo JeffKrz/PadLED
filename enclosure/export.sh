@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p stl
-for part in rear_left rear_right hook cradle; do
+for part in rear_left rear_right hook; do
   echo "== $part"
   openscad -q -D "part=\"$part\"" -o "stl/$part.stl" padled_enclosure.scad &
 done
